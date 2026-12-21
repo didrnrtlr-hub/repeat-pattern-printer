@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>종이 네 조각 반복 무늬 · 포장지 & 봉투 인쇄기</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f1f4f8;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* 상단 헤더 */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 모드 전환 탭 */
+    .tabs {
+      display: flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* 메인 컨테이너 */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* 공통 카드 / 버튼 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: #0d645d;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+
+    /* 드롭존 */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      background: #fafcff;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .upload-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dropzone-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* 탭 1: 2단 레이아웃 */
+    .single-grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .single-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 정사각형 크롭 영역 */
+    .crop-stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 12px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .crop-stage-wrap:active {
+      cursor: grabbing;
+    }
+
+    #cropCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .crop-empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+      font-size: 13.5px;
+    }
+
+    .crop-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .control-row label {
+      min-width: 78px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .control-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .control-val {
+      min-width: 46px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 100px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    /* A4 미리보기 패널 */
+    .settings-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .field select,
+    .field input[type="text"] {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .field input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .a4-preview-stage {
+      background: #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      min-height: 520px;
+    }
+
+    .a4-paper {
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+      max-width: 100%;
+      max-height: 620px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .a4-paper.envelope-half {
+      max-height: 500px;
+    }
+
+    .a4-paper canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .envelope-guide-note {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .envelope-guide-note.show {
+      display: block;
+    }
+
+    .action-footer {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .return-banner {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      color: #115e59;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .return-banner.show {
+      display: flex;
+    }
+
+    /* 탭 2: 일괄 인쇄 */
+    .batch-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .batch-status-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .batch-status-bar.show {
+      display: flex;
+    }
+
+    .batch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .batch-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .batch-card.selected {
+      border-color: #93c5fd;
+    }
+
+    .batch-card.unselected {
+      opacity: 0.58;
+    }
+
+    .batch-thumb-wrap {
+      position: relative;
+      background: #e2e8f0;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+
+    .batch-select-check {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 8px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      cursor: pointer;
+    }
+
+    .batch-select-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .batch-thumb {
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+      max-width: 100%;
+      max-height: 210px;
+      display: block;
+    }
+
+    .batch-card-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .batch-name-input {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .batch-card-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .batch-card-btns .btn {
+      flex: 1;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .privacy-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* 인쇄 전용 영역 */
+    #print-area {
+      display: none;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        background: #fff !important;
+      }
+
+      header,
+      main,
+      .toast {
+        display: none !important;
+      }
+
+      #print-area {
+        display: block !important;
+      }
+
+      .print-page {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        overflow: hidden;
+        break-inside: avoid;
+        background: #fff;
+      }
+
+      .print-page + .print-page {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .print-page img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+    }
+  </style>
+  <style id="dynamic-page-style">
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🎨</div>
+        <div>
+          <h1>종이 네 조각 반복 무늬 · 포장지 & 봉투 인쇄기</h1>
+          <p>정사각형 작품 사진을 올리면 포장지(A4·B4·A3)와 A4 수납 종이봉투 전개도로 바로 인쇄해요</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabBtnSingle" role="tab" aria-selected="true" onclick="switchTab('single')">
+          ✂️ 1장 정밀 편집
+        </button>
+        <button class="tab-btn" id="tabBtnBatch" role="tab" aria-selected="false" onclick="switchTab('batch')">
+          🖨️ 여러 장 일괄 인쇄 <span class="badge" id="batchCountBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== 탭 1: 1장 정밀 편집 ===================== -->
+    <section class="tab-panel active" id="panelSingle">
+      <div class="return-banner" id="batchReturnBanner">
+        <span id="batchReturnText">일괄 목록의 작품을 편집 중입니다.</span>
+        <div class="action-group">
+          <button class="btn btn-accent btn-sm" onclick="applyEditToBatch()">✅ 일괄 목록에 반영하고 돌아가기</button>
+          <button class="btn btn-sm" onclick="cancelBatchEdit()">취소</button>
+        </div>
+      </div>
+
+      <div class="single-grid">
+        <!-- 왼쪽: 사진 올리기 + 정사각형 자르기 -->
+        <div class="card">
+          <div class="card-title">
+            <span>1. 작품 사진 가져와서 네모 맞추기</span>
+            <button class="btn btn-sm" id="btnSample" onclick="loadSamplePattern()">✨ 샘플 무늬 체험</button>
+          </div>
+
+          <div class="dropzone" id="singleDropzone">
+            <div class="upload-btn-row">
+              <button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById('singleCameraInput').click()">📷 카메라로 찍기</button>
+              <button class="btn btn-sm" type="button" onclick="document.getElementById('singleFileInput').click()">🖼️ 사진 불러오기</button>
+            </div>
+            <div class="dropzone-sub">사진 파일을 여기로 끌어다 놓아도 돼요 · 작품 위에서 나란히 찍으면 반듯해요</div>
+            <input type="file" id="singleCameraInput" accept="image/*" capture="environment" hidden />
+            <input type="file" id="singleFileInput" accept="image/*" hidden />
+          </div>
+
+          <div class="crop-stage-wrap" id="cropStageWrap">
+            <canvas id="cropCanvas" width="600" height="600"></canvas>
+            <div class="crop-empty-overlay" id="cropEmptyOverlay">
+              사진을 올리면 손가락·마우스로 움직이고 확대해<br />정사각형 안에 딱 맞게 맞출 수 있어요.
+            </div>
+          </div>
+
+          <div class="crop-controls">
+            <div class="preset-group" role="group" aria-label="손그림 스캔 보정">
+              <button type="button" class="preset-btn active" id="presetNone" onclick="setSingleScanMode('none')">원본</button>
+              <button type="button" class="preset-btn" id="presetScan" onclick="setSingleScanMode('scan')">📄 깔끔한 스캔</button>
+              <button type="button" class="preset-btn" id="presetVivid" onclick="setSingleScanMode('vivid')">🖍️ 색연필 또렷하게</button>
+            </div>
+
+            <div class="control-row">
+              <label for="edgeTrimSelect">가장자리 정리</label>
+              <select id="edgeTrimSelect" onchange="setSingleEdgeTrim(this.value)" style="flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); font-family: inherit; font-size: 13px;">
+                <option value="0" selected>그대로 (0%)</option>
+                <option value="1">종이 끝선 살짝 자르기 (1%)</option>
+                <option value="2">테두리 그림자 정리 (2%)</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <label for="zoomRange">사진 크기</label>
+              <input type="range" id="zoomRange" min="0.8" max="3" step="0.01" value="1" />
+              <span class="control-val" id="zoomVal">100%</span>
+            </div>
+            <div class="control-row">
+              <label for="rotateRange">기울기 맞추기</label>
+              <input type="range" id="rotateRange" min="-15" max="15" step="0.2" value="0" />
+              <span class="control-val" id="rotateVal">0.0°</span>
+            </div>
+            <div class="control-row">
+              <label for="brightRange">밝기 보정</label>
+              <input type="range" id="brightRange" min="70" max="140" step="1" value="100" />
+              <span class="control-val" id="brightVal">100%</span>
+            </div>
+            <div class="control-row">
+              <label for="contrastRange">선명도(대비)</label>
+              <input type="range" id="contrastRange" min="70" max="150" step="1" value="100" />
+              <span class="control-val" id="contrastVal">100%</span>
+            </div>
+
+            <div class="quick-actions">
+              <button class="btn btn-sm" onclick="rotateSingle90()">↻ 90° 돌리기</button>
+              <button class="btn btn-sm" onclick="toggleGridGuide()">
+                <span id="gridGuideLabel">⊞ 조각 안내선 끄기</span>
+              </button>
+              <button class="btn btn-sm" onclick="resetSingleAdjust()">↺ 처음으로</button>
+              <button class="btn btn-sm" id="btnAddToBatch" onclick="addSingleToBatch()">➕ 일괄 목록에 추가</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오른쪽: 포장지 / 봉투 미리보기 & 출력 -->
+        <div class="card">
+          <div class="card-title">
+            <span>2. 포장지 · 봉투 미리보기 · 인쇄</span>
+            <span style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;" id="singleTileInfo">A4 세로 · 가로 3칸 반복</span>
+          </div>
+
+          <div class="settings-bar">
+            <div class="field">
+              <label for="singleOutputMode">출력 형식</label>
+              <select id="singleOutputMode" onchange="onSingleOutputModeChange()">
+                <option value="wrap_a4" selected>🎁 포장지 (A4 · 1장)</option>
+                <option value="wrap_b4">🎁 포장지 (B4 · 1장)</option>
+                <option value="wrap_a3">🎁 포장지 (A3 · 1장)</option>
+                <option value="env_a3">✉️ A4 수납 봉투 (A3 × 2장 · 추천)</option>
+                <option value="env_b4">✉️ A4 수납 봉투 (B4 × 2장)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="singleCols">무늬 크기</label>
+              <select id="singleCols" onchange="renderSinglePreview()">
+                <option value="2">크게 (가로 2칸)</option>
+                <option value="3" selected>보통 (가로 3칸)</option>
+                <option value="4">작게 (가로 4칸)</option>
+                <option value="5">잔무늬 (가로 5칸)</option>
+              </select>
+            </div>
+
+            <div class="field" id="singleOrientField">
+              <label for="singleOrient">용지 방향</label>
+              <select id="singleOrient" onchange="renderSinglePreview()">
+                <option value="portrait" selected>세로</option>
+                <option value="landscape">가로</option>
+              </select>
+            </div>
+
+            <div class="field" id="singleMarginField">
+              <label for="singleMargin">인쇄 여백</label>
+              <select id="singleMargin" onchange="renderSinglePreview()">
+                <option value="8" selected>학교 프린터용 (8mm)</option>
+                <option value="0">여백 없음 (무테)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <input type="checkbox" id="singleShowTileBorder" onchange="renderSinglePreview()" />
+              <label for="singleShowTileBorder" style="cursor: pointer;">무늬 한 칸 경계 보기 (화면용)</label>
+            </div>
+
+            <div class="field">
+              <label for="singleLabelInput">이름표</label>
+              <input type="text" id="singleLabelInput" placeholder="비우면 표시 안 함" style="width: 135px;" oninput="renderSinglePreview()" />
+            </div>
+          </div>
+
+          <div class="a4-preview-stage" id="singlePreviewStage">
+            <div class="a4-paper" id="singleA4Paper">
+              <canvas id="singleA4Canvas"></canvas>
+            </div>
+            <div class="a4-paper envelope-half" id="singleEnvBackPaper" style="display: none;">
+              <canvas id="singleEnvBackCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="envelope-guide-note" id="singleEnvelopeNote">
+            <b>✉️ A4 수납 봉투 만들기 안내:</b> 앞면(1/2)과 뒷면(2/2) 총 2장이 인쇄됩니다. <b>실선</b>을 따라 자르고, 뒷면의 <b>점선</b>을 안쪽으로 접어 <b>풀칠 칸(좌·우·아래)</b>에 풀을 발라 앞면과 붙이면 A4 용지가 구겨지지 않고 쏙 들어갑니다. (100~120g 백상지 권장)
+          </div>
+
+          <div class="action-footer">
+            <div class="action-group">
+              <button class="btn" id="btnSaveTile" onclick="downloadSingleTile()" disabled>🧩 정사각형 타일 저장</button>
+              <button class="btn" id="btnSaveA4" onclick="downloadSingleA4()" disabled>💾 이미지(PNG) 저장</button>
+            </div>
+            <div class="action-group">
+              <button class="btn btn-primary" id="btnPrintSingle" onclick="printSingleA4()" disabled>🖨️ 바로 인쇄하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 탭 2: 여러 장 일괄 인쇄 ===================== -->
+    <section class="tab-panel" id="panelBatch">
+      <div class="card">
+        <div class="batch-header-actions">
+          <div>
+            <h2 class="card-title" style="margin-bottom: 4px;">학급 전체 작품 A4 일괄 인쇄</h2>
+            <p style="margin: 0; font-size: 13px; color: var(--text-muted);">
+              학생 작품 사진 여러 장을 한꺼번에 올리면 파일명 번호순으로 정렬해 학생당 A4 1장씩 일괄 인쇄합니다.
+            </p>
+          </div>
+          <div class="action-group">
+            <button class="btn btn-sm" id="btnToggleSelectAll" onclick="toggleSelectAllBatch()" disabled>☑️ 전체 선택/해제</button>
+            <button class="btn btn-danger btn-sm" id="btnClearBatch" onclick="clearBatch()" disabled>🗑️ 전체 비우기</button>
+            <button class="btn btn-primary" id="btnPrintBatch" onclick="printBatchA4()" disabled>🖨️ 선택한 작품 인쇄 (0장)</button>
+          </div>
+        </div>
+
+        <div class="dropzone" id="batchDropzone" onclick="document.getElementById('batchFileInput').click()" style="cursor: pointer;">
+          <div style="font-size: 28px; margin-bottom: 4px;">🗂️</div>
+          <div style="font-size: 14.5px; font-weight: 700;">학생 작품 사진 여러 장을 한꺼번에 끌어다 놓거나 눌러서 선택하세요</div>
+          <div class="dropzone-sub">자동으로 번호순 정렬 · 배경이 많이 찍힌 사진만 골라 정밀 편집할 수 있어요</div>
+          <input type="file" id="batchFileInput" accept="image/*" multiple hidden />
+        </div>
+
+        <div class="settings-bar" style="margin-top: 14px; margin-bottom: 0;">
+          <div class="field">
+            <label for="batchOutputMode">출력 형식</label>
+            <select id="batchOutputMode" onchange="onBatchOutputModeChange()">
+              <option value="wrap_a4" selected>🎁 포장지 (A4 · 1장)</option>
+              <option value="wrap_b4">🎁 포장지 (B4 · 1장)</option>
+              <option value="wrap_a3">🎁 포장지 (A3 · 1장)</option>
+              <option value="env_a3">✉️ A4 수납 봉투 (A3 × 2장)</option>
+              <option value="env_b4">✉️ A4 수납 봉투 (B4 × 2장)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="batchCols">무늬 크기</label>
+            <select id="batchCols" onchange="refreshAllBatchPreviews()">
+              <option value="2">크게 (가로 2칸)</option>
+              <option value="3" selected>보통 (가로 3칸)</option>
+              <option value="4">작게 (가로 4칸)</option>
+              <option value="5">잔무늬 (가로 5칸)</option>
+            </select>
+          </div>
+
+          <div class="field" id="batchOrientField">
+            <label for="batchOrient">용지 방향</label>
+            <select id="batchOrient" onchange="refreshAllBatchPreviews()">
+              <option value="portrait" selected>세로</option>
+              <option value="landscape">가로</option>
+            </select>
+          </div>
+
+          <div class="field" id="batchMarginField">
+            <label for="batchMargin">인쇄 여백</label>
+            <select id="batchMargin" onchange="refreshAllBatchPreviews()">
+              <option value="8" selected>학교 프린터용 (8mm)</option>
+              <option value="0">여백 없음 (무테)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="batchScanMode">손그림 보정</label>
+            <select id="batchScanMode" onchange="refreshAllBatchPreviews()">
+              <option value="none">원본 그대로</option>
+              <option value="scan" selected>📄 깔끔한 스캔 (추천)</option>
+              <option value="vivid">🖍️ 색연필 또렷하게</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="batchEdgeTrim">가장자리</label>
+            <select id="batchEdgeTrim" onchange="refreshAllBatchPreviews()">
+              <option value="0" selected>그대로</option>
+              <option value="1">1% 정리</option>
+              <option value="2">2% 정리</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <input type="checkbox" id="batchShowName" checked onchange="refreshAllBatchPreviews()" />
+            <label for="batchShowName" style="cursor: pointer;">하단에 이름(파일명) 표시</label>
+          </div>
+        </div>
+
+        <div class="batch-status-bar" id="batchStatusBar">
+          <span id="batchStatusText"></span>
+        </div>
+
+        <div id="batchEmptyState" class="empty-state">
+          아직 올라온 작품이 없습니다. 위 상자에 사진 파일 여러 장을 끌어다 놓아 보세요.
+        </div>
+
+        <div class="batch-grid" id="batchGrid"></div>
+      </div>
+    </section>
+
+    <div class="privacy-note">
+      🔒 올린 사진은 외부 서버로 전송되지 않고 이 브라우저 안에서만 처리됩니다. 인쇄 창에서 <b>‘여백: 없음’</b>과 <b>‘배경 그래픽’</b>을 확인하면 가장 깔끔하게 출력됩니다.
+    </div>
+  </main>
+
+  <!-- 인쇄 전용 컨테이너 -->
+  <div id="print-area"></div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================
+       상태 관리
+       ========================================================== */
+    const singleState = {
+      img: null,
+      fileName: "반복무늬",
+      offsetX: 0,      // 크롭 캔버스(600px) 기준 이동 X
+      offsetY: 0,      // 크롭 캔버스(600px) 기준 이동 Y
+      zoom: 1,         // 확대 배율
+      fineRotate: 0,   // 미세 회전 (도)
+      rot90: 0,        // 90도 단위 회전 (0, 90, 180, 270)
+      brightness: 100, // %
+      contrast: 100,   // %
+      scanMode: "none", // "none" | "scan" | "vivid"
+      edgeTrim: 0,      // 0 | 1 | 2 (%)
+      showGrid: true,
+      editingBatchId: null
+    };
+
+    // 일괄 목록 아이템: { id, name, selected, img, offsetX, offsetY, zoom, fineRotate, rot90, brightness, contrast }
+    let batchItems = [];
+    let nextBatchId = 1;
+    let activePrintObjectUrls = [];
+
+    const cropCanvas = document.getElementById("cropCanvas");
+    const cropCtx = cropCanvas.getContext("2d");
+    const singleA4Canvas = document.getElementById("singleA4Canvas");
+    const singleEnvBackCanvas = document.getElementById("singleEnvBackCanvas");
+
+    /* ==========================================================
+       용지 규격 & A4 수납 봉투 전개도 치수 (mm)
+       ========================================================== */
+    const PAPER_SPECS = {
+      a4: { name: "A4", wMm: 210, hMm: 297, cssSize: "A4" },
+      b4: { name: "B4", wMm: 257, hMm: 364, cssSize: "257mm 364mm" },
+      a3: { name: "A3", wMm: 297, hMm: 420, cssSize: "A3" }
+    };
+
+    const ENVELOPE_SPECS = {
+      env_a3: {
+        paperKey: "a3",
+        bodyW: 230,   // 완성 내경 가로 (A4 210mm + 여유 20mm)
+        bodyH: 315,   // 완성 내경 세로 (A4 297mm + 여유 18mm)
+        sideFlap: 22, // 좌·우 풀칠 날개
+        bottomFlap: 22, // 하단 풀칠 날개
+        topFlap: 45,  // 상단 뚜껑(덮개)
+        notchR: 13    // 앞면 입구 손잡이 반원 반지름
+      },
+      env_b4: {
+        paperKey: "b4",
+        bodyW: 225,   // 완성 내경 가로 (A4 210mm + 여유 15mm)
+        bodyH: 310,   // 완성 내경 세로 (A4 297mm + 여유 13mm)
+        sideFlap: 14, // 좌·우 풀칠 날개 (총 253mm <= 257mm)
+        bottomFlap: 16, // 하단 풀칠 날개
+        topFlap: 32,  // 상단 뚜껑 (총 358mm <= 364mm)
+        notchR: 12
+      }
+    };
+
+    function parseOutputMode(modeStr) {
+      if (modeStr.startsWith("env_")) {
+        const env = ENVELOPE_SPECS[modeStr];
+        return { isEnvelope: true, modeStr, paperKey: env.paperKey, paper: PAPER_SPECS[env.paperKey], env };
+      }
+      const paperKey = modeStr.replace("wrap_", "");
+      return { isEnvelope: false, modeStr, paperKey, paper: PAPER_SPECS[paperKey], env: null };
+    }
+
+    /* ==========================================================
+       유틸리티
+       ========================================================== */
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function stripExt(filename) {
+      return filename.replace(/\.[^/.]+$/, "");
+    }
+
+    function switchTab(tab) {
+      const isSingle = tab === "single";
+      document.getElementById("tabBtnSingle").classList.toggle("active", isSingle);
+      document.getElementById("tabBtnSingle").setAttribute("aria-selected", String(isSingle));
+      document.getElementById("tabBtnBatch").classList.toggle("active", !isSingle);
+      document.getElementById("tabBtnBatch").setAttribute("aria-selected", String(!isSingle));
+      document.getElementById("panelSingle").classList.toggle("active", isSingle);
+      document.getElementById("panelBatch").classList.toggle("active", !isSingle);
+    }
+
+    // 대용량 사진(1200만 화소 이상)도 안전하게 불러오도록 최대 2000px로 축소해 메모리 절약
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          const maxDim = 2000;
+          if (img.width <= maxDim && img.height <= maxDim) {
+            resolve(img);
+            return;
+          }
+          const ratio = maxDim / Math.max(img.width, img.height);
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * ratio);
+          c.height = Math.round(img.height * ratio);
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const resized = new Image();
+          resized.onload = () => resolve(resized);
+          resized.onerror = reject;
+          resized.src = c.toDataURL("image/jpeg", 0.94);
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    function canvasToBlobUrl(canvas, type = "image/jpeg", quality = 0.92) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            reject(new Error("이미지 변환 실패"));
+            return;
+          }
+          resolve(URL.createObjectURL(blob));
+        }, type, quality);
+      });
+    }
+
+    function revokePrintObjectUrls() {
+      activePrintObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+      activePrintObjectUrls = [];
+    }
+
+    window.addEventListener("afterprint", () => {
+      revokePrintObjectUrls();
+      document.getElementById("print-area").innerHTML = "";
+    });
+
+    /* ==========================================================
+       정사각형 타일 렌더링 (미세 회전 모서리 여백 보정 포함)
+       ========================================================== */
+    function drawSquareTile(targetCanvas, item, opts = {}) {
+      const size = targetCanvas.width;
+      const ctx = targetCanvas.getContext("2d");
+      ctx.save();
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      if (!item.img) {
+        ctx.restore();
+        return;
+      }
+
+      // 90도 단위 회전, 미세 회전 모서리 여백 방지, 가장자리 미세 정리(edgeTrim) 반영
+      const isSwapped = (item.rot90 % 180) !== 0;
+      const srcW = isSwapped ? item.img.height : item.img.width;
+      const srcH = isSwapped ? item.img.width : item.img.height;
+      const rad = (item.fineRotate * Math.PI) / 180;
+      const rotationFactor = Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad));
+      const trimPct = opts.edgeTrim !== undefined ? opts.edgeTrim : (item.edgeTrim || 0);
+      const trimFactor = 1 / Math.max(0.8, 1 - (trimPct / 100) * 2);
+      const baseScale = Math.max(size / srcW, size / srcH) * rotationFactor * trimFactor;
+      const scale = baseScale * item.zoom;
+
+      // 크롭 캔버스(600px) 기준 오프셋을 현재 타일 크기에 비례 변환
+      const offsetRatio = size / 600;
+      const dx = item.offsetX * offsetRatio;
+      const dy = item.offsetY * offsetRatio;
+
+      ctx.filter = `brightness(${item.brightness}%) contrast(${item.contrast}%)`;
+
+      ctx.translate(size / 2 + dx, size / 2 + dy);
+      ctx.rotate(((item.rot90 + item.fineRotate) * Math.PI) / 180);
+      ctx.scale(scale, scale);
+      ctx.drawImage(item.img, -item.img.width / 2, -item.img.height / 2);
+
+      ctx.restore();
+
+      // 손그림 스캔 보정 (도화지 배경 하얗게 + 색감·윤곽선 살리기)
+      const mode = opts.scanMode !== undefined ? opts.scanMode : (item.scanMode || "none");
+      if (mode !== "none") {
+        applyScanEnhancement(targetCanvas, mode);
+      }
+    }
+
+    /* ==========================================================
+       손그림 스캔 보정 엔진 (도화지 화이트밸런스 + 그림자 제거 + 채도·선명도)
+       ========================================================== */
+    function applyScanEnhancement(canvas, mode) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const len = data.length;
+
+      // 1) 표본 추출로 도화지(가장 밝은 무채색 영역) 색조 추정
+      let sumR = 0, sumG = 0, sumB = 0, count = 0;
+      const step = Math.max(4, Math.floor(len / (4 * 4000)) * 4);
+      for (let i = 0; i < len; i += step) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        // 밝고 채도가 낮은 종이 바탕 후보
+        if (lum > 155 && (maxC - minC) < 38) {
+          sumR += r;
+          sumG += g;
+          sumB += b;
+          count++;
+        }
+      }
+
+      // 종이 바탕 추정값 (안전 범위로 제한해 어두운 그림이 날아가지 않게 보호)
+      const paperR = count > 20 ? Math.min(250, Math.max(175, sumR / count)) : 235;
+      const paperG = count > 20 ? Math.min(250, Math.max(175, sumG / count)) : 235;
+      const paperB = count > 20 ? Math.min(250, Math.max(175, sumB / count)) : 235;
+
+      const isVivid = mode === "vivid";
+      const satBoost = isVivid ? 1.34 : 1.18;
+      const contrastBoost = isVivid ? 1.16 : 1.08;
+      const whiteCut = isVivid ? 226 : 232;
+      const sharpAmount = isVivid ? 0.42 : 0.24;
+
+      // 2) 화이트 밸런스 + 배경 그림자 정리 + 채도/대비 보정
+      for (let i = 0; i < len; i += 4) {
+        // 화이트 밸런스 정규화
+        let r = (data[i] / paperR) * 255;
+        let g = (data[i + 1] / paperG) * 255;
+        let b = (data[i + 2] / paperB) * 255;
+
+        // 중간 톤 대비 강화
+        r = (r - 128) * contrastBoost + 128;
+        g = (g - 128) * contrastBoost + 128;
+        b = (b - 128) * contrastBoost + 128;
+
+        // 채도 부스트 (색연필·사인펜 색감 살리기)
+        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = gray + (r - gray) * satBoost;
+        g = gray + (g - gray) * satBoost;
+        b = gray + (b - gray) * satBoost;
+
+        r = Math.min(255, Math.max(0, r));
+        g = Math.min(255, Math.max(0, g));
+        b = Math.min(255, Math.max(0, b));
+
+        // 밝고 무채색인 종이 바탕·그림자는 순백으로 부드럽게 정리 (채도 있는 노랑/하늘색 보호)
+        const maxC = Math.max(r, g, b);
+        const minC = Math.min(r, g, b);
+        const chroma = maxC - minC;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+        if (lum > whiteCut && chroma < 26) {
+          const t = Math.min(1, (lum - whiteCut) / (255 - whiteCut));
+          r = r + (255 - r) * t;
+          g = g + (255 - g) * t;
+          b = b + (255 - b) * t;
+        }
+
+        data[i] = r;
+        data[i + 1] = g;
+        data[i + 2] = b;
+      }
+
+      // 3) 윤곽선 선명화 (가벼운 3×3 언샤프 필터)
+      const src = new Uint8ClampedArray(data);
+      const rowStride = w * 4;
+      for (let y = 1; y < h - 1; y++) {
+        let idx = y * rowStride + 4;
+        for (let x = 1; x < w - 1; x++) {
+          for (let c = 0; c < 3; c++) {
+            const center = src[idx + c];
+            const avg =
+              (src[idx - 4 + c] +
+                src[idx + 4 + c] +
+                src[idx - rowStride + c] +
+                src[idx + rowStride + c]) *
+              0.25;
+            const sharpened = center + (center - avg) * sharpAmount;
+            data[idx + c] = Math.min(255, Math.max(0, sharpened));
+          }
+          idx += 4;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    /* ==========================================================
+       포장지(A4/B4/A3) 반복 무늬 렌더링
+       ========================================================== */
+    function renderA4Pattern(
+      targetCanvas,
+      tileCanvas,
+      { cols, orientation, marginMm, labelText, widthPx, showTileBorder = false, paperKey = "a4" }
+    ) {
+      const spec = PAPER_SPECS[paperKey] || PAPER_SPECS.a4;
+      const isPortrait = orientation === "portrait";
+      const pageWmm = isPortrait ? spec.wMm : spec.hMm;
+      const pageHmm = isPortrait ? spec.hMm : spec.wMm;
+
+      const W = widthPx;
+      const H = Math.round((W * pageHmm) / pageWmm);
+      targetCanvas.width = W;
+      targetCanvas.height = H;
+
+      const ctx = targetCanvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const marginPx = Math.round((marginMm / pageWmm) * W);
+      const labelSpace = labelText ? Math.round(W * 0.028) : 0;
+
+      const innerX = marginPx;
+      const innerY = marginPx;
+      const innerW = W - marginPx * 2;
+      const innerH = H - marginPx * 2 - labelSpace;
+
+      if (!Number.isInteger(cols) || cols < 1 || !Number.isFinite(innerW) || innerW <= 0 || innerH <= 0) {
+        return;
+      }
+
+      // 정수 픽셀 타일 크기로 흰색 실선 이음새 방지
+      const tileStep = Math.max(1, Math.ceil(innerW / cols));
+      const rows = Math.ceil(innerH / tileStep);
+
+      // 정수 크기로 리샘플링된 타일 생성
+      const snappedTile = document.createElement("canvas");
+      snappedTile.width = tileStep;
+      snappedTile.height = tileStep;
+      snappedTile.getContext("2d").drawImage(tileCanvas, 0, 0, tileStep, tileStep);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(innerX, innerY, innerW, innerH);
+      ctx.clip();
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = innerX + c * tileStep;
+          const y = innerY + r * tileStep;
+          ctx.drawImage(snappedTile, x, y, tileStep, tileStep);
+        }
+      }
+
+      // 화면 확인 전용: 무늬 한 칸 경계선 (인쇄·저장 시에는 false)
+      if (showTileBorder) {
+        ctx.strokeStyle = "rgba(29, 78, 216, 0.72)";
+        ctx.lineWidth = Math.max(1.5, W * 0.0022);
+        ctx.setLineDash([8, 6]);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            ctx.strokeRect(innerX + c * tileStep, innerY + r * tileStep, tileStep, tileStep);
+          }
+        }
+      }
+      ctx.restore();
+
+      // 여백이 있을 경우 깔끔한 외곽선
+      if (marginMm > 0) {
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = Math.max(1, W * 0.0012);
+        ctx.strokeRect(innerX, innerY, innerW, innerH);
+      }
+
+      // 하단 이름표(선택)
+      if (labelText) {
+        ctx.save();
+        const fontSize = Math.max(11, Math.round(W * 0.015));
+        ctx.font = `700 ${fontSize}px "Pretendard", "Malgun Gothic", sans-serif`;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        const textY = H - marginPx - labelSpace / 2;
+        const textX = W - Math.max(marginPx, Math.round(W * 0.02));
+
+        if (marginMm === 0) {
+          const metrics = ctx.measureText(labelText);
+          const padX = fontSize * 0.6;
+          const padY = fontSize * 0.35;
+          const boxW = metrics.width + padX * 2;
+          const boxH = fontSize + padY * 2;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.fillRect(textX - boxW + padX, textY - boxH / 2, boxW, boxH);
+        }
+        ctx.fillStyle = "#1e293b";
+        ctx.fillText(labelText, textX, textY, innerW * 0.8);
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================
+       A4 수납 종이봉투 전개도 렌더링 (앞면 1/2, 뒷면 2/2)
+       ========================================================== */
+    function renderEnvelopeSheet(
+      targetCanvas,
+      tileCanvas,
+      { modeStr, side, cols, labelText, widthPx, showTileBorder = false }
+    ) {
+      const env = ENVELOPE_SPECS[modeStr] || ENVELOPE_SPECS.env_a3;
+      const paper = PAPER_SPECS[env.paperKey];
+      const W = widthPx;
+      const H = Math.round((W * paper.hMm) / paper.wMm);
+      const pxPerMm = W / paper.wMm;
+
+      targetCanvas.width = W;
+      targetCanvas.height = H;
+      const ctx = targetCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const mm = (v) => v * pxPerMm;
+      const bodyW = mm(env.bodyW);
+      const bodyH = mm(env.bodyH);
+      const sideF = mm(env.sideFlap);
+      const botF = mm(env.bottomFlap);
+      const topF = mm(env.topFlap);
+      const notchR = mm(env.notchR);
+
+      // 반복 무늬 채우기 헬퍼 (특정 클립 영역 안에 정수 타일로 배치)
+      function fillPatternInPath(buildPathFn, ox, oy, refW) {
+        const tileStep = Math.max(1, Math.ceil(refW / cols));
+        const snappedTile = document.createElement("canvas");
+        snappedTile.width = tileStep;
+        snappedTile.height = tileStep;
+        snappedTile.getContext("2d").drawImage(tileCanvas, 0, 0, tileStep, tileStep);
+
+        ctx.save();
+        buildPathFn();
+        ctx.clip();
+        const startX = Math.floor(ox - tileStep);
+        const startY = Math.floor(oy - tileStep);
+        for (let y = startY; y < H + tileStep; y += tileStep) {
+          for (let x = startX; x < W + tileStep; x += tileStep) {
+            ctx.drawImage(snappedTile, x, y, tileStep, tileStep);
+          }
+        }
+        if (showTileBorder) {
+          ctx.strokeStyle = "rgba(29, 78, 216, 0.7)";
+          ctx.lineWidth = Math.max(1.5, W * 0.002);
+          ctx.setLineDash([8, 6]);
+          for (let y = startY; y < H + tileStep; y += tileStep) {
+            for (let x = startX; x < W + tileStep; x += tileStep) {
+              ctx.strokeRect(x, y, tileStep, tileStep);
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      const cutLineW = Math.max(1.4, W * 0.0018);
+      const foldLineW = Math.max(1.2, W * 0.0015);
+      const guideFont = Math.max(10, Math.round(W * 0.014));
+
+      if (side === "front") {
+        // ---- 1/2 앞면: 깔끔한 직사각형 + 상단 반원 홈 ----
+        const bx = (W - bodyW) / 2;
+        const by = (H - bodyH) / 2;
+        const cx = W / 2;
+
+        const buildFrontPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(cx - notchR, by);
+          ctx.arc(cx, by, notchR, Math.PI, 0, true);
+          ctx.lineTo(bx + bodyW, by);
+          ctx.lineTo(bx + bodyW, by + bodyH);
+          ctx.lineTo(bx, by + bodyH);
+          ctx.closePath();
+        };
+
+        fillPatternInPath(buildFrontPath, bx, by, bodyW);
+
+        // 자르는 선 (실선)
+        ctx.save();
+        buildFrontPath();
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = cutLineW;
+        ctx.stroke();
+
+        // 상단 안내 텍스트 (여백이 넉넉할 때 표시)
+        ctx.font = `700 ${guideFont}px "Pretendard", "Malgun Gothic", sans-serif`;
+        ctx.fillStyle = "#475569";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        const topText = `[1/2 봉투 앞면 · ${paper.name}] 실선을 따라 자르세요 (완성 ${env.bodyW}×${env.bodyH}mm · A4 수납)`;
+        ctx.fillText(topText, W / 2, Math.max(guideFont + 6, by - mm(3)), W * 0.92);
+
+        // 이름표 (앞면 하단 여백에 작게)
+        if (labelText) {
+          ctx.textAlign = "right";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = "#1e293b";
+          ctx.fillText(`이름: ${labelText}`, bx + bodyW, Math.min(H - guideFont - 4, by + bodyH + mm(3)), bodyW);
+        }
+        ctx.restore();
+      } else {
+        // ---- 2/2 뒷면 + 좌/우/하 풀칠 날개 + 상단 뚜껑 ----
+        const totalH = topF + bodyH + botF;
+        const bx = (W - bodyW) / 2;
+        const by = (H - totalH) / 2 + topF;
+        const bevel = mm(6);
+        const topBevel = mm(12);
+
+        // 무늬가 채워질 영역: 뒷면 본체 + 상단 뚜껑
+        const buildMainAndFlapPath = () => {
+          ctx.beginPath();
+          ctx.moveTo(bx + topBevel, by - topF);
+          ctx.lineTo(bx + bodyW - topBevel, by - topF);
+          ctx.lineTo(bx + bodyW, by);
+          ctx.lineTo(bx + bodyW, by + bodyH);
+          ctx.lineTo(bx, by + bodyH);
+          ctx.lineTo(bx, by);
+          ctx.closePath();
+        };
+
+        fillPatternInPath(buildMainAndFlapPath, bx, by, bodyW);
+
+        // 풀칠 날개 3곳 (연한 회색 배경 + "풀칠" 안내)
+        function drawGlueFlap(pts, labelX, labelY, vertical = false) {
+          ctx.save();
+          ctx.beginPath();
+          pts.forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+          ctx.closePath();
+          ctx.fillStyle = "#f1f5f9";
+          ctx.fill();
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = cutLineW;
+          ctx.stroke();
+
+          ctx.translate(labelX, labelY);
+          if (vertical) ctx.rotate(-Math.PI / 2);
+          ctx.font = `700 ${Math.max(9, Math.round(W * 0.012))}px "Pretendard", "Malgun Gothic", sans-serif`;
+          ctx.fillStyle = "#64748b";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("풀칠", 0, 0);
+          ctx.restore();
+        }
+
+        // 왼쪽 풀칠 날개
+        drawGlueFlap(
+          [
+            [bx, by],
+            [bx - sideF, by + bevel],
+            [bx - sideF, by + bodyH - bevel],
+            [bx, by + bodyH]
+          ],
+          bx - sideF / 2,
+          by + bodyH / 2,
+          true
+        );
+
+        // 오른쪽 풀칠 날개
+        drawGlueFlap(
+          [
+            [bx + bodyW, by],
+            [bx + bodyW + sideF, by + bevel],
+            [bx + bodyW + sideF, by + bodyH - bevel],
+            [bx + bodyW, by + bodyH]
+          ],
+          bx + bodyW + sideF / 2,
+          by + bodyH / 2,
+          true
+        );
+
+        // 아래쪽 풀칠 날개
+        drawGlueFlap(
+          [
+            [bx, by + bodyH],
+            [bx + bevel, by + bodyH + botF],
+            [bx + bodyW - bevel, by + bodyH + botF],
+            [bx + bodyW, by + bodyH]
+          ],
+          bx + bodyW / 2,
+          by + bodyH + botF / 2,
+          false
+        );
+
+        // 상단 뚜껑 외곽 실선
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + topBevel, by - topF);
+        ctx.lineTo(bx + bodyW - topBevel, by - topF);
+        ctx.lineTo(bx + bodyW, by);
+        ctx.strokeStyle = "#1e293b";
+        ctx.lineWidth = cutLineW;
+        ctx.stroke();
+
+        // 접는 선 4곳 (점선: 좌·우·하·상단 뚜껑 경계)
+        ctx.beginPath();
+        ctx.setLineDash([Math.max(5, W * 0.008), Math.max(4, W * 0.006)]);
+        ctx.strokeStyle = "#0f766e";
+        ctx.lineWidth = foldLineW;
+        ctx.strokeRect(bx, by, bodyW, bodyH);
+        ctx.restore();
+
+        // 안내 텍스트 (B4처럼 상단 여백이 좁으면 뚜껑 안쪽 상단에 깔끔히 표시)
+        ctx.save();
+        ctx.font = `700 ${guideFont}px "Pretendard", "Malgun Gothic", sans-serif`;
+        ctx.textAlign = "center";
+        const topSpace = by - topF;
+        if (topSpace > guideFont + 10) {
+          ctx.fillStyle = "#475569";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(
+            `[2/2 봉투 뒷면 · ${paper.name}] 실선=자르기 · 초록 점선=안쪽으로 접기 · 풀칠 칸에 앞면 붙이기`,
+            W / 2,
+            topSpace - mm(2),
+            W * 0.94
+          );
+        } else {
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.fillRect(bx + topBevel + 6, by - topF + 4, bodyW - topBevel * 2 - 12, guideFont + 8);
+          ctx.fillStyle = "#1e293b";
+          ctx.textBaseline = "top";
+          ctx.fillText(
+            `[2/2 뒷면] 실선=자르기 · 점선=접기 · 풀칠 칸에 앞면 붙이기`,
+            W / 2,
+            by - topF + 7,
+            bodyW - topBevel * 2 - 20
+          );
+        }
+
+        if (labelText && H - (by + bodyH + botF) > guideFont + 8) {
+          ctx.textAlign = "right";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = "#1e293b";
+          ctx.fillText(`이름: ${labelText}`, bx + bodyW, by + bodyH + botF + mm(2), bodyW);
+        }
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================
+       탭 1: 1장 정밀 편집 동작
+       ========================================================== */
+    function renderSingleCrop() {
+      drawSquareTile(cropCanvas, singleState);
+
+      const overlay = document.getElementById("cropEmptyOverlay");
+      overlay.style.display = singleState.img ? "none" : "flex";
+
+      // 2×2 십자 안내선 (조각 경계 확인용)
+      if (singleState.img && singleState.showGrid) {
+        const s = cropCanvas.width;
+        cropCtx.save();
+        cropCtx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+        cropCtx.lineWidth = 2;
+        cropCtx.setLineDash([8, 6]);
+        cropCtx.beginPath();
+        cropCtx.moveTo(s / 2, 0);
+        cropCtx.lineTo(s / 2, s);
+        cropCtx.moveTo(0, s / 2);
+        cropCtx.lineTo(s, s / 2);
+        cropCtx.stroke();
+
+        cropCtx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+        cropCtx.lineDashOffset = 7;
+        cropCtx.stroke();
+        cropCtx.restore();
+      }
+    }
+
+    function onSingleOutputModeChange() {
+      const info = parseOutputMode(document.getElementById("singleOutputMode").value);
+      document.getElementById("singleOrientField").style.display = info.isEnvelope ? "none" : "flex";
+      document.getElementById("singleMarginField").style.display = info.isEnvelope ? "none" : "flex";
+      document.getElementById("singleEnvelopeNote").classList.toggle("show", info.isEnvelope);
+      renderSinglePreview();
+    }
+
+    function renderSinglePreview() {
+      const hasImg = !!singleState.img;
+      document.getElementById("btnSaveTile").disabled = !hasImg;
+      document.getElementById("btnSaveA4").disabled = !hasImg;
+      document.getElementById("btnPrintSingle").disabled = !hasImg;
+
+      const modeInfo = parseOutputMode(document.getElementById("singleOutputMode").value);
+      const cols = parseInt(document.getElementById("singleCols").value, 10);
+      const orientation = modeInfo.isEnvelope ? "portrait" : document.getElementById("singleOrient").value;
+      const marginMm = parseInt(document.getElementById("singleMargin").value, 10);
+      const showTileBorder = document.getElementById("singleShowTileBorder").checked;
+      const labelText = document.getElementById("singleLabelInput").value.trim();
+
+      const tempTile = document.createElement("canvas");
+      tempTile.width = 600;
+      tempTile.height = 600;
+      drawSquareTile(tempTile, singleState);
+
+      const paperEl = document.getElementById("singleA4Paper");
+      const backPaperEl = document.getElementById("singleEnvBackPaper");
+
+      if (modeInfo.isEnvelope) {
+        document.getElementById("singleTileInfo").textContent =
+          `A4 수납 봉투 (${modeInfo.paper.name} × 2장 · 앞면/뒷면)`;
+        const ratioStr = `${modeInfo.paper.wMm} / ${modeInfo.paper.hMm}`;
+        paperEl.classList.add("envelope-half");
+        paperEl.style.aspectRatio = ratioStr;
+        paperEl.style.width = "310px";
+        backPaperEl.style.display = "flex";
+        backPaperEl.style.aspectRatio = ratioStr;
+        backPaperEl.style.width = "310px";
+
+        renderEnvelopeSheet(singleA4Canvas, tempTile, {
+          modeStr: modeInfo.modeStr,
+          side: "front",
+          cols,
+          labelText,
+          widthPx: 820,
+          showTileBorder
+        });
+        renderEnvelopeSheet(singleEnvBackCanvas, tempTile, {
+          modeStr: modeInfo.modeStr,
+          side: "back",
+          cols,
+          labelText,
+          widthPx: 820,
+          showTileBorder
+        });
+      } else {
+        document.getElementById("singleTileInfo").textContent =
+          `${modeInfo.paper.name} ${orientation === "portrait" ? "세로" : "가로"} · 가로 ${cols}칸 반복`;
+        paperEl.classList.remove("envelope-half");
+        paperEl.style.aspectRatio =
+          orientation === "portrait"
+            ? `${modeInfo.paper.wMm} / ${modeInfo.paper.hMm}`
+            : `${modeInfo.paper.hMm} / ${modeInfo.paper.wMm}`;
+        paperEl.style.width = orientation === "portrait" ? "430px" : "580px";
+        backPaperEl.style.display = "none";
+
+        renderA4Pattern(singleA4Canvas, tempTile, {
+          cols,
+          orientation,
+          marginMm,
+          labelText,
+          widthPx: orientation === "portrait" ? 900 : 1200,
+          showTileBorder,
+          paperKey: modeInfo.paperKey
+        });
+      }
+    }
+
+    function updateSingleAll() {
+      document.getElementById("zoomRange").value = singleState.zoom;
+      document.getElementById("zoomVal").textContent = `${Math.round(singleState.zoom * 100)}%`;
+      document.getElementById("rotateRange").value = singleState.fineRotate;
+      document.getElementById("rotateVal").textContent = `${Number(singleState.fineRotate).toFixed(1)}°`;
+      document.getElementById("brightRange").value = singleState.brightness;
+      document.getElementById("brightVal").textContent = `${singleState.brightness}%`;
+      document.getElementById("contrastRange").value = singleState.contrast;
+      document.getElementById("contrastVal").textContent = `${singleState.contrast}%`;
+      document.getElementById("edgeTrimSelect").value = String(singleState.edgeTrim);
+
+      document.getElementById("presetNone").classList.toggle("active", singleState.scanMode === "none");
+      document.getElementById("presetScan").classList.toggle("active", singleState.scanMode === "scan");
+      document.getElementById("presetVivid").classList.toggle("active", singleState.scanMode === "vivid");
+
+      renderSingleCrop();
+      renderSinglePreview();
+    }
+
+    function setSingleScanMode(mode) {
+      singleState.scanMode = mode;
+      updateSingleAll();
+    }
+
+    function setSingleEdgeTrim(val) {
+      singleState.edgeTrim = parseInt(val, 10) || 0;
+      updateSingleAll();
+    }
+
+    function resetSingleAdjust() {
+      singleState.offsetX = 0;
+      singleState.offsetY = 0;
+      singleState.zoom = 1;
+      singleState.fineRotate = 0;
+      singleState.rot90 = 0;
+      singleState.brightness = 100;
+      singleState.contrast = 100;
+      singleState.scanMode = "none";
+      singleState.edgeTrim = 0;
+      updateSingleAll();
+    }
+
+    function rotateSingle90() {
+      if (!singleState.img) return;
+      singleState.rot90 = (singleState.rot90 + 90) % 360;
+      updateSingleAll();
+    }
+
+    function toggleGridGuide() {
+      singleState.showGrid = !singleState.showGrid;
+      document.getElementById("gridGuideLabel").textContent = singleState.showGrid
+        ? "⊞ 조각 안내선 끄기"
+        : "⊞ 조각 안내선 켜기";
+      renderSingleCrop();
+    }
+
+    // 슬라이더 이벤트 연결
+    document.getElementById("zoomRange").addEventListener("input", (e) => {
+      singleState.zoom = parseFloat(e.target.value);
+      updateSingleAll();
+    });
+    document.getElementById("rotateRange").addEventListener("input", (e) => {
+      singleState.fineRotate = parseFloat(e.target.value);
+      updateSingleAll();
+    });
+    document.getElementById("brightRange").addEventListener("input", (e) => {
+      singleState.brightness = parseInt(e.target.value, 10);
+      updateSingleAll();
+    });
+    document.getElementById("contrastRange").addEventListener("input", (e) => {
+      singleState.contrast = parseInt(e.target.value, 10);
+      updateSingleAll();
+    });
+
+    // 크롭 캔버스 멀티터치 핀치 줌 + 드래그 + 휠 확대
+    const activePointers = new Map();
+    let dragBaseX = 0;
+    let dragBaseY = 0;
+    let startOffsetX = 0;
+    let startOffsetY = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+
+    function getPointerDistance() {
+      const pts = Array.from(activePointers.values());
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
+    const cropWrap = document.getElementById("cropStageWrap");
+    cropWrap.addEventListener("pointerdown", (e) => {
+      if (!singleState.img) return;
+      cropWrap.setPointerCapture(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        dragBaseX = e.clientX;
+        dragBaseY = e.clientY;
+        startOffsetX = singleState.offsetX;
+        startOffsetY = singleState.offsetY;
+      } else if (activePointers.size === 2) {
+        pinchStartDist = getPointerDistance();
+        pinchStartZoom = singleState.zoom;
+      }
+    });
+
+    cropWrap.addEventListener("pointermove", (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 1) {
+        const rect = cropWrap.getBoundingClientRect();
+        const scaleToCanvas = 600 / rect.width;
+        singleState.offsetX = startOffsetX + (e.clientX - dragBaseX) * scaleToCanvas;
+        singleState.offsetY = startOffsetY + (e.clientY - dragBaseY) * scaleToCanvas;
+        renderSingleCrop();
+        renderSinglePreview();
+      } else if (activePointers.size === 2 && pinchStartDist > 0) {
+        const newDist = getPointerDistance();
+        singleState.zoom = Math.min(3, Math.max(0.8, pinchStartZoom * (newDist / pinchStartDist)));
+        updateSingleAll();
+      }
+    });
+
+    function releasePointer(e) {
+      activePointers.delete(e.pointerId);
+      // 두 손가락에서 한 손가락으로 전환 시 기준점 재설정(튀는 현상 방지)
+      if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        dragBaseX = remaining.x;
+        dragBaseY = remaining.y;
+        startOffsetX = singleState.offsetX;
+        startOffsetY = singleState.offsetY;
+      }
+    }
+
+    cropWrap.addEventListener("pointerup", releasePointer);
+    cropWrap.addEventListener("pointercancel", releasePointer);
+    cropWrap.addEventListener("lostpointercapture", releasePointer);
+
+    cropWrap.addEventListener("wheel", (e) => {
+      if (!singleState.img) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.06 : -0.06;
+      singleState.zoom = Math.min(3, Math.max(0.8, singleState.zoom + delta));
+      updateSingleAll();
+    }, { passive: false });
+
+    // 1장 파일 업로드 (카메라/파일 공통)
+    async function handleSingleFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        showToast("이미지 파일만 불러올 수 있어요.");
+        return;
+      }
+      try {
+        const img = await loadImageFromFile(file);
+        singleState.img = img;
+        singleState.fileName = stripExt(file.name);
+        singleState.editingBatchId = null;
+        document.getElementById("batchReturnBanner").classList.remove("show");
+        resetSingleAdjust();
+        showToast("사진을 불러왔어요! 움직여서 정사각형 안에 맞춰 보세요.");
+      } catch {
+        showToast("사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+      }
+    }
+
+    document.getElementById("singleFileInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) handleSingleFile(e.target.files[0]);
+      e.target.value = "";
+    });
+    document.getElementById("singleCameraInput").addEventListener("change", (e) => {
+      if (e.target.files[0]) handleSingleFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    // 드래그 앤 드롭 (탭 1)
+    const singleDropzone = document.getElementById("singleDropzone");
+    singleDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      singleDropzone.classList.add("dragover");
+    });
+    singleDropzone.addEventListener("dragleave", () => singleDropzone.classList.remove("dragover"));
+    singleDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      singleDropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) handleSingleFile(e.dataTransfer.files[0]);
+    });
+
+    // 샘플 무늬 자동 생성 (수업 시범·체험용)
+    function loadSamplePattern() {
+      const c = document.createElement("canvas");
+      c.width = 600;
+      c.height = 600;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#fffbeb";
+      ctx.fillRect(0, 0, 600, 600);
+
+      function drawWrap(drawFn, cx, cy) {
+        for (const ox of [-600, 0, 600]) {
+          for (const oy of [-600, 0, 600]) {
+            ctx.save();
+            ctx.translate(cx + ox, cy + oy);
+            drawFn(ctx);
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawOrange(ctx) {
+        ctx.fillStyle = "#fb923c";
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#c2410c";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath();
+        ctx.ellipse(24, -56, 22, 11, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawTree(ctx) {
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(-10, 26, 20, 32);
+        ctx.fillStyle = "#0f766e";
+        ctx.beginPath();
+        ctx.moveTo(0, -68);
+        ctx.lineTo(-48, 30);
+        ctx.lineTo(48, 30);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function drawStar(ctx) {
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#ca8a04";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+          const x = Math.cos(a) * 32;
+          const y = Math.sin(a) * 32;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      function drawDot(ctx) {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawWrap(drawOrange, 0, 0);
+      drawWrap(drawOrange, 300, 300);
+      drawWrap(drawTree, 300, 0);
+      drawWrap(drawTree, 0, 300);
+      drawWrap(drawStar, 150, 150);
+      drawWrap(drawStar, 450, 450);
+      drawWrap(drawDot, 450, 150);
+      drawWrap(drawDot, 150, 450);
+
+      const img = new Image();
+      img.onload = () => {
+        singleState.img = img;
+        singleState.fileName = "샘플_겨울간식_무늬";
+        singleState.editingBatchId = null;
+        document.getElementById("batchReturnBanner").classList.remove("show");
+        resetSingleAdjust();
+        showToast("샘플 반복 무늬를 불러왔어요!");
+      };
+      img.src = c.toDataURL("image/png");
+    }
+
+    function getExportBaseName() {
+      const label = document.getElementById("singleLabelInput").value.trim();
+      const raw = label || singleState.fileName || "반복무늬";
+      return raw.replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, "_");
+    }
+
+    // 1장 정사각형 타일 저장
+    function downloadSingleTile() {
+      if (!singleState.img) return;
+      const tile = document.createElement("canvas");
+      tile.width = 1200;
+      tile.height = 1200;
+      drawSquareTile(tile, singleState);
+      const base = getExportBaseName();
+      triggerDownload(tile.toDataURL("image/png"), `${base}_타일.png`);
+      showToast(`‘${base}_타일.png’로 저장했어요.`);
+    }
+
+    // 1장 고해상도 PNG 저장 (포장지 1장 또는 봉투 전개도 앞·뒷면 2장)
+    function downloadSingleA4() {
+      if (!singleState.img) return;
+      const modeInfo = parseOutputMode(document.getElementById("singleOutputMode").value);
+      const cols = parseInt(document.getElementById("singleCols").value, 10);
+      const orientation = modeInfo.isEnvelope ? "portrait" : document.getElementById("singleOrient").value;
+      const marginMm = parseInt(document.getElementById("singleMargin").value, 10);
+      const labelText = document.getElementById("singleLabelInput").value.trim();
+      const base = getExportBaseName();
+
+      const tile = document.createElement("canvas");
+      tile.width = 1200;
+      tile.height = 1200;
+      drawSquareTile(tile, singleState);
+
+      const outCanvas = document.createElement("canvas");
+      if (modeInfo.isEnvelope) {
+        const wPx = modeInfo.paperKey === "a3" ? 2480 : 2150;
+        renderEnvelopeSheet(outCanvas, tile, {
+          modeStr: modeInfo.modeStr,
+          side: "front",
+          cols,
+          labelText,
+          widthPx: wPx,
+          showTileBorder: false
+        });
+        triggerDownload(outCanvas.toDataURL("image/png"), `${base}_봉투앞면_${modeInfo.paper.name}.png`);
+
+        setTimeout(() => {
+          renderEnvelopeSheet(outCanvas, tile, {
+            modeStr: modeInfo.modeStr,
+            side: "back",
+            cols,
+            labelText,
+            widthPx: wPx,
+            showTileBorder: false
+          });
+          triggerDownload(outCanvas.toDataURL("image/png"), `${base}_봉투뒷면_${modeInfo.paper.name}.png`);
+        }, 300);
+        showToast(`${modeInfo.paper.name} 봉투 앞면·뒷면 2장을 저장했어요.`);
+      } else {
+        renderA4Pattern(outCanvas, tile, {
+          cols,
+          orientation,
+          marginMm,
+          labelText,
+          widthPx: orientation === "portrait" ? 2480 : 3508,
+          showTileBorder: false,
+          paperKey: modeInfo.paperKey
+        });
+        triggerDownload(outCanvas.toDataURL("image/png"), `${base}_${modeInfo.paper.name}포장지.png`);
+        showToast(`고해상도 ${modeInfo.paper.name} 포장지 이미지를 저장했어요.`);
+      }
+    }
+
+    function triggerDownload(dataUrl, filename) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // 1장 바로 인쇄 (포장지 1장 또는 봉투 앞·뒷면 2장)
+    async function printSingleA4() {
+      if (!singleState.img) return;
+      const modeInfo = parseOutputMode(document.getElementById("singleOutputMode").value);
+      const cols = parseInt(document.getElementById("singleCols").value, 10);
+      const orientation = modeInfo.isEnvelope ? "portrait" : document.getElementById("singleOrient").value;
+      const marginMm = parseInt(document.getElementById("singleMargin").value, 10);
+      const labelText = document.getElementById("singleLabelInput").value.trim();
+
+      const tile = document.createElement("canvas");
+      tile.width = 1000;
+      tile.height = 1000;
+      drawSquareTile(tile, singleState);
+
+      const outCanvas = document.createElement("canvas");
+      if (modeInfo.isEnvelope) {
+        const wPx = modeInfo.paperKey === "a3" ? 2100 : 1820;
+        renderEnvelopeSheet(outCanvas, tile, {
+          modeStr: modeInfo.modeStr,
+          side: "front",
+          cols,
+          labelText,
+          widthPx: wPx,
+          showTileBorder: false
+        });
+        const frontUrl = await canvasToBlobUrl(outCanvas, "image/jpeg", 0.94);
+
+        renderEnvelopeSheet(outCanvas, tile, {
+          modeStr: modeInfo.modeStr,
+          side: "back",
+          cols,
+          labelText,
+          widthPx: wPx,
+          showTileBorder: false
+        });
+        const backUrl = await canvasToBlobUrl(outCanvas, "image/jpeg", 0.94);
+        await executePrint([frontUrl, backUrl], "portrait", modeInfo.paperKey);
+      } else {
+        renderA4Pattern(outCanvas, tile, {
+          cols,
+          orientation,
+          marginMm,
+          labelText,
+          widthPx: orientation === "portrait" ? 1860 : 2630,
+          showTileBorder: false,
+          paperKey: modeInfo.paperKey
+        });
+        const url = await canvasToBlobUrl(outCanvas, "image/jpeg", 0.94);
+        await executePrint([url], orientation, modeInfo.paperKey);
+      }
+    }
+
+    // 현재 편집 중인 1장을 일괄 목록에 추가
+    function addSingleToBatch() {
+      if (!singleState.img) {
+        showToast("먼저 작품 사진을 올려 주세요.");
+        return;
+      }
+      const label = document.getElementById("singleLabelInput").value.trim() || singleState.fileName;
+      batchItems.push({
+        id: nextBatchId++,
+        name: label,
+        selected: true,
+        img: singleState.img,
+        offsetX: singleState.offsetX,
+        offsetY: singleState.offsetY,
+        zoom: singleState.zoom,
+        fineRotate: singleState.fineRotate,
+        rot90: singleState.rot90,
+        brightness: singleState.brightness,
+        contrast: singleState.contrast,
+        scanMode: singleState.scanMode,
+        edgeTrim: singleState.edgeTrim
+      });
+      renderBatchGrid();
+      showToast(`‘${label}’ 작품을 일괄 목록에 추가했어요.`);
+    }
+
+    /* ==========================================================
+       탭 2: 여러 장 일괄 인쇄 동작 (자연수 정렬 + 선택 인쇄 + 오류 안내)
+       ========================================================== */
+    async function handleBatchFiles(fileList) {
+      const files = Array.from(fileList)
+        .filter((f) => f.type.startsWith("image/"))
+        .sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true, sensitivity: "base" }));
+
+      if (files.length === 0) {
+        showToast("불러올 수 있는 이미지 파일이 없습니다.");
+        return;
+      }
+
+      let successCount = 0;
+      const failedNames = [];
+
+      for (const file of files) {
+        try {
+          const img = await loadImageFromFile(file);
+          const cleanName = stripExt(file.name).replace(/_타일$/, "").replace(/_/g, " ");
+          batchItems.push({
+            id: nextBatchId++,
+            name: cleanName,
+            selected: true,
+            img,
+            offsetX: 0,
+            offsetY: 0,
+            zoom: 1,
+            fineRotate: 0,
+            rot90: 0,
+            brightness: 100,
+            contrast: 100
+          });
+          successCount++;
+        } catch {
+          failedNames.push(file.name);
+        }
+      }
+
+      renderBatchGrid();
+      if (failedNames.length > 0) {
+        showToast(`${successCount}장 불러옴 (읽기 실패 ${failedNames.length}장: ${failedNames[0]})`);
+      } else {
+        showToast(`${successCount}장의 작품을 번호순으로 불러왔어요.`);
+      }
+    }
+
+    document.getElementById("batchFileInput").addEventListener("change", (e) => {
+      if (e.target.files.length > 0) handleBatchFiles(e.target.files);
+      e.target.value = "";
+    });
+
+    const batchDropzone = document.getElementById("batchDropzone");
+    batchDropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      batchDropzone.classList.add("dragover");
+    });
+    batchDropzone.addEventListener("dragleave", () => batchDropzone.classList.remove("dragover"));
+    batchDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      batchDropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) handleBatchFiles(e.dataTransfer.files);
+    });
+
+    function onBatchOutputModeChange() {
+      const info = parseOutputMode(document.getElementById("batchOutputMode").value);
+      document.getElementById("batchOrientField").style.display = info.isEnvelope ? "none" : "flex";
+      document.getElementById("batchMarginField").style.display = info.isEnvelope ? "none" : "flex";
+      updateBatchCounters();
+      refreshAllBatchPreviews();
+    }
+
+    function getBatchOptions() {
+      const modeInfo = parseOutputMode(document.getElementById("batchOutputMode").value);
+      return {
+        modeInfo,
+        cols: parseInt(document.getElementById("batchCols").value, 10),
+        orientation: modeInfo.isEnvelope ? "portrait" : document.getElementById("batchOrient").value,
+        marginMm: parseInt(document.getElementById("batchMargin").value, 10),
+        scanMode: document.getElementById("batchScanMode").value,
+        edgeTrim: parseInt(document.getElementById("batchEdgeTrim").value, 10) || 0,
+        showName: document.getElementById("batchShowName").checked
+      };
+    }
+
+    function renderBatchThumb(canvasEl, item, opts) {
+      const tile = document.createElement("canvas");
+      tile.width = 360;
+      tile.height = 360;
+      drawSquareTile(tile, item, {
+        scanMode: item.scanMode !== undefined ? item.scanMode : opts.scanMode,
+        edgeTrim: item.edgeTrim !== undefined ? item.edgeTrim : opts.edgeTrim
+      });
+
+      if (opts.modeInfo.isEnvelope) {
+        renderEnvelopeSheet(canvasEl, tile, {
+          modeStr: opts.modeInfo.modeStr,
+          side: "back",
+          cols: opts.cols,
+          labelText: opts.showName ? item.name : "",
+          widthPx: 320,
+          showTileBorder: false
+        });
+      } else {
+        renderA4Pattern(canvasEl, tile, {
+          cols: opts.cols,
+          orientation: opts.orientation,
+          marginMm: opts.marginMm,
+          labelText: opts.showName ? item.name : "",
+          widthPx: opts.orientation === "portrait" ? 320 : 420,
+          showTileBorder: false,
+          paperKey: opts.modeInfo.paperKey
+        });
+      }
+    }
+
+    function updateBatchCounters() {
+      const total = batchItems.length;
+      const selectedCount = batchItems.filter((x) => x.selected).length;
+      const modeInfo = parseOutputMode(document.getElementById("batchOutputMode").value);
+      document.getElementById("batchCountBadge").textContent = total;
+      document.getElementById("btnPrintBatch").textContent = modeInfo.isEnvelope
+        ? `🖨️ 선택한 봉투 인쇄 (${selectedCount}명 · ${selectedCount * 2}장)`
+        : `🖨️ 선택한 작품 인쇄 (${selectedCount}장)`;
+      document.getElementById("btnPrintBatch").disabled = selectedCount === 0;
+      document.getElementById("btnClearBatch").disabled = total === 0;
+      document.getElementById("btnToggleSelectAll").disabled = total === 0;
+      document.getElementById("batchEmptyState").style.display = total === 0 ? "block" : "none";
+    }
+
+    function toggleSelectAllBatch() {
+      const allSelected = batchItems.every((x) => x.selected);
+      batchItems.forEach((x) => { x.selected = !allSelected; });
+      renderBatchGrid();
+    }
+
+    function renderBatchGrid() {
+      const grid = document.getElementById("batchGrid");
+      updateBatchCounters();
+
+      grid.innerHTML = "";
+      const opts = getBatchOptions();
+
+      batchItems.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = `batch-card ${item.selected ? "selected" : "unselected"}`;
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "batch-thumb-wrap";
+
+        const checkLabel = document.createElement("label");
+        checkLabel.className = "batch-select-check";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = item.selected;
+        checkbox.onchange = () => {
+          item.selected = checkbox.checked;
+          card.className = `batch-card ${item.selected ? "selected" : "unselected"}`;
+          updateBatchCounters();
+        };
+        const checkText = document.createElement("span");
+        checkText.textContent = `${index + 1}번`;
+        checkLabel.append(checkbox, checkText);
+
+        const thumbCanvas = document.createElement("canvas");
+        thumbCanvas.className = "batch-thumb";
+        thumbCanvas.id = `batch-thumb-${item.id}`;
+        renderBatchThumb(thumbCanvas, item, opts);
+        thumbWrap.append(checkLabel, thumbCanvas);
+
+        const body = document.createElement("div");
+        body.className = "batch-card-body";
+
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.className = "batch-name-input";
+        nameInput.value = item.name;
+        nameInput.placeholder = "학생 이름 또는 작품명";
+        nameInput.addEventListener("input", (e) => {
+          item.name = e.target.value;
+          renderBatchThumb(thumbCanvas, item, getBatchOptions());
+        });
+
+        const btns = document.createElement("div");
+        btns.className = "batch-card-btns";
+
+        const btnRot = document.createElement("button");
+        btnRot.className = "btn btn-sm";
+        btnRot.textContent = "↻ 회전";
+        btnRot.onclick = () => {
+          item.rot90 = (item.rot90 + 90) % 360;
+          renderBatchThumb(thumbCanvas, item, getBatchOptions());
+        };
+
+        const btnEdit = document.createElement("button");
+        btnEdit.className = "btn btn-sm";
+        btnEdit.textContent = "✂️ 정밀 편집";
+        btnEdit.onclick = () => openBatchItemInSingle(item.id);
+
+        const btnDel = document.createElement("button");
+        btnDel.className = "btn btn-danger btn-sm";
+        btnDel.textContent = "삭제";
+        btnDel.style.flex = "0 0 auto";
+        btnDel.onclick = () => {
+          batchItems = batchItems.filter((x) => x.id !== item.id);
+          renderBatchGrid();
+        };
+
+        btns.append(btnRot, btnEdit, btnDel);
+        body.append(nameInput, btns);
+        card.append(thumbWrap, body);
+        grid.appendChild(card);
+      });
+    }
+
+    function refreshAllBatchPreviews() {
+      const opts = getBatchOptions();
+      batchItems.forEach((item) => {
+        const canvasEl = document.getElementById(`batch-thumb-${item.id}`);
+        if (canvasEl) renderBatchThumb(canvasEl, item, opts);
+      });
+    }
+
+    function clearBatch() {
+      if (!confirm("일괄 목록의 작품을 모두 비울까요?")) return;
+      batchItems = [];
+      renderBatchGrid();
+    }
+
+    function openBatchItemInSingle(id) {
+      const item = batchItems.find((x) => x.id === id);
+      if (!item) return;
+
+      singleState.img = item.img;
+      singleState.fileName = item.name;
+      singleState.offsetX = item.offsetX;
+      singleState.offsetY = item.offsetY;
+      singleState.zoom = item.zoom;
+      singleState.fineRotate = item.fineRotate;
+      singleState.rot90 = item.rot90;
+      singleState.brightness = item.brightness;
+      singleState.contrast = item.contrast;
+      singleState.scanMode = item.scanMode !== undefined ? item.scanMode : document.getElementById("batchScanMode").value;
+      singleState.edgeTrim = item.edgeTrim !== undefined ? item.edgeTrim : (parseInt(document.getElementById("batchEdgeTrim").value, 10) || 0);
+      singleState.editingBatchId = item.id;
+
+      document.getElementById("singleLabelInput").value = item.name;
+      document.getElementById("batchReturnText").textContent = `‘${item.name}’ 작품을 정밀 편집 중입니다.`;
+      document.getElementById("batchReturnBanner").classList.add("show");
+
+      updateSingleAll();
+      switchTab("single");
+    }
+
+    function applyEditToBatch() {
+      const item = batchItems.find((x) => x.id === singleState.editingBatchId);
+      if (item) {
+        item.name = document.getElementById("singleLabelInput").value.trim() || item.name;
+        item.offsetX = singleState.offsetX;
+        item.offsetY = singleState.offsetY;
+        item.zoom = singleState.zoom;
+        item.fineRotate = singleState.fineRotate;
+        item.rot90 = singleState.rot90;
+        item.brightness = singleState.brightness;
+        item.contrast = singleState.contrast;
+        item.scanMode = singleState.scanMode;
+        item.edgeTrim = singleState.edgeTrim;
+      }
+      singleState.editingBatchId = null;
+      document.getElementById("batchReturnBanner").classList.remove("show");
+      renderBatchGrid();
+      switchTab("batch");
+      showToast("편집 내용을 일괄 목록에 반영했어요.");
+    }
+
+    function cancelBatchEdit() {
+      singleState.editingBatchId = null;
+      document.getElementById("batchReturnBanner").classList.remove("show");
+      switchTab("batch");
+    }
+
+    // 선택한 작품 일괄 A4 인쇄 (순차 비동기 생성 + 진행 상태 표시)
+    async function printBatchA4() {
+      const targets = batchItems.filter((x) => x.selected);
+      if (targets.length === 0) return;
+
+      const opts = getBatchOptions();
+      const statusBar = document.getElementById("batchStatusBar");
+      const statusText = document.getElementById("batchStatusText");
+      statusBar.classList.add("show");
+
+      const pageUrls = [];
+      const tile = document.createElement("canvas");
+      tile.width = 800;
+      tile.height = 800;
+      const pageCanvas = document.createElement("canvas");
+
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          statusText.textContent = opts.modeInfo.isEnvelope
+            ? `봉투 전개도를 준비하고 있어요... (${i + 1} / ${targets.length}명)`
+            : `포장지를 준비하고 있어요... (${i + 1} / ${targets.length}장)`;
+          await new Promise((r) => setTimeout(r, 10));
+
+          const item = targets[i];
+          drawSquareTile(tile, item, {
+            scanMode: item.scanMode !== undefined ? item.scanMode : opts.scanMode,
+            edgeTrim: item.edgeTrim !== undefined ? item.edgeTrim : opts.edgeTrim
+          });
+
+          if (opts.modeInfo.isEnvelope) {
+            const wPx = opts.modeInfo.paperKey === "a3" ? 1900 : 1650;
+            renderEnvelopeSheet(pageCanvas, tile, {
+              modeStr: opts.modeInfo.modeStr,
+              side: "front",
+              cols: opts.cols,
+              labelText: opts.showName ? item.name : "",
+              widthPx: wPx,
+              showTileBorder: false
+            });
+            pageUrls.push(await canvasToBlobUrl(pageCanvas, "image/jpeg", 0.92));
+
+            renderEnvelopeSheet(pageCanvas, tile, {
+              modeStr: opts.modeInfo.modeStr,
+              side: "back",
+              cols: opts.cols,
+              labelText: opts.showName ? item.name : "",
+              widthPx: wPx,
+              showTileBorder: false
+            });
+            pageUrls.push(await canvasToBlobUrl(pageCanvas, "image/jpeg", 0.92));
+          } else {
+            renderA4Pattern(pageCanvas, tile, {
+              cols: opts.cols,
+              orientation: opts.orientation,
+              marginMm: opts.marginMm,
+              labelText: opts.showName ? item.name : "",
+              widthPx: opts.orientation === "portrait" ? 1654 : 2339,
+              showTileBorder: false,
+              paperKey: opts.modeInfo.paperKey
+            });
+            pageUrls.push(await canvasToBlobUrl(pageCanvas, "image/jpeg", 0.92));
+          }
+        }
+
+        statusText.textContent = `총 ${pageUrls.length}장 준비 완료! 인쇄 창을 엽니다.`;
+        await executePrint(pageUrls, opts.orientation, opts.modeInfo.paperKey);
+      } catch (err) {
+        console.error(err);
+        showToast("인쇄 준비 중 오류가 발생했습니다. 다시 시도해 주세요.");
+      } finally {
+        setTimeout(() => statusBar.classList.remove("show"), 1800);
+      }
+    }
+
+    /* ==========================================================
+       공통 인쇄 엔진 (A4/B4/A3 자동 크기 + img.decode() + 0.5mm 여유)
+       ========================================================== */
+    async function executePrint(pageObjectUrls, orientation, paperKey = "a4") {
+      if (!pageObjectUrls.length) {
+        showToast("인쇄할 페이지가 없습니다.");
+        return;
+      }
+
+      revokePrintObjectUrls();
+      activePrintObjectUrls = pageObjectUrls;
+
+      const spec = PAPER_SPECS[paperKey] || PAPER_SPECS.a4;
+      const isPortrait = orientation === "portrait";
+      const wMm = isPortrait ? spec.wMm : spec.hMm;
+      const hMm = isPortrait ? spec.hMm : spec.wMm;
+      const pageSizeCss =
+        paperKey === "b4"
+          ? `${wMm}mm ${hMm}mm`
+          : `${spec.cssSize} ${isPortrait ? "portrait" : "landscape"}`;
+
+      // 브라우저 단위 반올림으로 인한 빈 페이지 방지를 위해 높이 0.5mm 여유 적용
+      document.getElementById("dynamic-page-style").textContent = `
+        @page {
+          size: ${pageSizeCss};
+          margin: 0;
+        }
+        .print-page {
+          width: ${wMm}mm;
+          height: ${(hMm - 0.5).toFixed(1)}mm;
+        }
+      `;
+
+      const printArea = document.getElementById("print-area");
+      printArea.innerHTML = "";
+
+      try {
+        await Promise.all(
+          pageObjectUrls.map(async (url) => {
+            const pageDiv = document.createElement("div");
+            pageDiv.className = "print-page";
+            const img = new Image();
+            img.src = url;
+            pageDiv.appendChild(img);
+            printArea.appendChild(pageDiv);
+            await img.decode();
+          })
+        );
+
+        await new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        );
+
+        window.print();
+      } catch (err) {
+        console.error(err);
+        showToast("인쇄 이미지를 불러오지 못했습니다. 다시 시도해 주세요.");
+      }
+    }
+
+    // 초기 빈 A4 미리보기 렌더
+    renderSinglePreview();
+  </script>
+</body>
+</html>
