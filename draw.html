@@ -839,6 +839,146 @@
       line-height: 1.55;
     }
 
+    
+    /* ===================== 반코드 수합 & 모달 스타일 ===================== */
+    .cloud-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .cloud-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cloud-box-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cloud-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .cloud-pill.connected {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .cloud-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cloud-controls input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .cloud-share-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12.8px;
+      color: #1e40af;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-share-bar.show {
+      display: flex;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .modal-field label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-field input {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     /* 인쇄 전용 영역 */
     #print-area {
       display: none;
@@ -1039,11 +1179,12 @@
 
           <div class="action-footer">
             <div class="action-group">
-              <button class="btn" onclick="downloadDrawnTile()">🧩 정사각형 타일 저장</button>
-              <button class="btn" onclick="addDrawnToBatch()">➕ 일괄 목록에 추가</button>
+              <button class="btn" onclick="downloadDrawnTile()">🧩 타일 저장</button>
+              <button class="btn" onclick="addDrawnToBatch()">➕ 일괄 목록 추가</button>
             </div>
             <div class="action-group">
-              <button class="btn btn-primary" onclick="sendDrawnToPrintTab()">🎁 포장지·봉투 인쇄로 보내기 →</button>
+              <button class="btn btn-accent" onclick="openSubmitModal('draw')">📤 반코드로 제출</button>
+              <button class="btn btn-primary" onclick="sendDrawnToPrintTab()">🎁 포장지·봉투 인쇄 →</button>
             </div>
           </div>
         </div>
@@ -1204,10 +1345,11 @@
 
           <div class="action-footer">
             <div class="action-group">
-              <button class="btn" id="btnSaveTile" onclick="downloadSingleTile()" disabled>🧩 정사각형 타일 저장</button>
+              <button class="btn" id="btnSaveTile" onclick="downloadSingleTile()" disabled>🧩 타일 저장</button>
               <button class="btn" id="btnSaveA4" onclick="downloadSingleA4()" disabled>💾 이미지(PNG) 저장</button>
             </div>
             <div class="action-group">
+              <button class="btn btn-accent" id="btnSubmitSingle" onclick="openSubmitModal('single')" disabled>📤 반코드로 제출</button>
               <button class="btn btn-primary" id="btnPrintSingle" onclick="printSingleA4()" disabled>🖨️ 바로 인쇄하기</button>
             </div>
           </div>
@@ -1227,8 +1369,31 @@
           </div>
           <div class="action-group">
             <button class="btn btn-sm" id="btnToggleSelectAll" onclick="toggleSelectAllBatch()" disabled>☑️ 전체 선택/해제</button>
-            <button class="btn btn-danger btn-sm" id="btnClearBatch" onclick="clearBatch()" disabled>🗑️ 전체 비우기</button>
+            <button class="btn btn-accent btn-sm" id="btnDownloadBatchZip" onclick="downloadBatchZip()" disabled>📦 전체 ZIP 영구 저장</button>
+            <button class="btn btn-danger btn-sm" id="btnClearBatch" onclick="clearBatch()" disabled>🗑️ 목록 비우기</button>
             <button class="btn btn-primary" id="btnPrintBatch" onclick="printBatchA4()" disabled>🖨️ 선택한 작품 인쇄 (0장)</button>
+          </div>
+        </div>
+
+        <!-- 교사용 반코드 수합 패널 -->
+        <div class="cloud-box">
+          <div class="cloud-box-head">
+            <div class="cloud-box-title">
+              <span>🏫 반코드로 학생 작품 수합 (교사용)</span>
+              <span class="cloud-pill" id="cloudStatusPill">연결 설정 필요</span>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="openCloudConfigModal()">⚙️ 서버 연결 설정</button>
+          </div>
+          <div class="cloud-controls">
+            <input type="text" id="teacherRoomCode" placeholder="반코드 (예: 401-ART)" style="width: 165px; text-transform: uppercase;" />
+            <input type="password" id="teacherRoomPin" placeholder="교사 비밀번호 (4자리)" maxlength="12" style="width: 155px;" />
+            <button type="button" class="btn btn-sm" onclick="createTeacherRoom()">➕ 새 반코드 만들기</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="loadRoomSubmissions()">📥 제출 작품 불러오기</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="clearRoomSubmissionsOnServer()">🗑️ 서버에서 이 반 비우기</button>
+          </div>
+          <div class="cloud-share-bar" id="cloudShareBar">
+            <span id="cloudShareText"></span>
+            <button type="button" class="btn btn-sm" onclick="copyStudentShareLink()">📋 학생 제출 링크 복사</button>
           </div>
         </div>
 
@@ -1320,6 +1485,46 @@
 
   <!-- 인쇄 전용 컨테이너 -->
   <div id="print-area"></div>
+
+    <!-- 학생 반코드 제출 모달 -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal-card">
+      <h3 class="modal-title">📤 선생님께 작품 제출하기</h3>
+      <p class="modal-desc">선생님이 알려 주신 반코드와 내 번호·이름을 입력하고 제출 버튼을 누르세요.</p>
+      <div class="modal-field">
+        <label for="submitRoomCode">반코드</label>
+        <input type="text" id="submitRoomCode" placeholder="예: 401-ART" style="text-transform: uppercase;" />
+      </div>
+      <div class="modal-field">
+        <label for="submitStudentName">번호 · 이름 (또는 닉네임)</label>
+        <input type="text" id="submitStudentName" placeholder="예: 01 홍길동" maxlength="30" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeSubmitModal()">닫기</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmSubmit" onclick="executeStudentSubmit()">📤 지금 제출하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase 서버 연결 설정 모달 -->
+  <div class="modal-backdrop" id="cloudConfigModal">
+    <div class="modal-card">
+      <h3 class="modal-title">⚙️ Supabase 반코드 수합 연결 설정</h3>
+      <p class="modal-desc">무료 Supabase 프로젝트의 Project URL과 Publishable(anon) Key를 입력하면 이 브라우저에서 바로 반코드 수합 기능을 쓸 수 있어요.</p>
+      <div class="modal-field">
+        <label for="cfgSupabaseUrl">Supabase Project URL</label>
+        <input type="text" id="cfgSupabaseUrl" placeholder="https://xxxxxxxx.supabase.co" />
+      </div>
+      <div class="modal-field">
+        <label for="cfgSupabaseKey">Supabase Anon / Publishable Key</label>
+        <input type="text" id="cfgSupabaseKey" placeholder="eyJ... 또는 sb_publishable_..." />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeCloudConfigModal()">취소</button>
+        <button type="button" class="btn btn-primary" onclick="saveCloudConfig()">💾 연결 저장</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 토스트 알림 -->
   <div class="toast" id="toast"></div>
@@ -2022,6 +2227,7 @@
       document.getElementById("btnSaveTile").disabled = !hasImg;
       document.getElementById("btnSaveA4").disabled = !hasImg;
       document.getElementById("btnPrintSingle").disabled = !hasImg;
+      document.getElementById("btnSubmitSingle").disabled = !hasImg;
 
       const modeInfo = parseOutputMode(document.getElementById("singleOutputMode").value);
       const cols = parseInt(document.getElementById("singleCols").value, 10);
@@ -2654,6 +2860,7 @@
         : `🖨️ 선택한 작품 인쇄 (${selectedCount}장)`;
       document.getElementById("btnPrintBatch").disabled = selectedCount === 0;
       document.getElementById("btnClearBatch").disabled = total === 0;
+      document.getElementById("btnDownloadBatchZip").disabled = selectedCount === 0;
       document.getElementById("btnToggleSelectAll").disabled = total === 0;
       document.getElementById("batchEmptyState").style.display = total === 0 ? "block" : "none";
     }
@@ -3400,6 +3607,444 @@
       renderBatchGrid();
       showToast(`‘${name}’ 작품을 일괄 목록에 추가했어요.`);
     }
+
+
+    /* ==========================================================
+       순수 JS 무압축 ZIP 생성기 (한글 파일명 UTF-8 지원, 외부 CDN 불필요)
+       ========================================================== */
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function createZipBlob(files) {
+      // files: [{ name: string, bytes: Uint8Array }]
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.bytes;
+        const crc = crc32(data);
+        const size = data.length;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); // Local file header signature
+        lv.setUint16(4, 20, true);         // Version needed
+        lv.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+        lv.setUint16(8, 0, true);          // Store (no compression; PNG is already compressed)
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+
+        localParts.push(lh, data);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); // Central directory signature
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centralParts.push(ch);
+
+        offset += lh.length + data.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
+
+    async function downloadBatchZip() {
+      const targets = batchItems.filter((x) => x.selected);
+      if (targets.length === 0) return;
+
+      const opts = getBatchOptions();
+      showToast(`${targets.length}장 작품을 ZIP으로 묶는 중입니다...`);
+
+      const zipEntries = [];
+      const usedNames = new Map();
+      const tile = document.createElement("canvas");
+      tile.width = 1000;
+      tile.height = 1000;
+
+      for (let i = 0; i < targets.length; i++) {
+        const item = targets[i];
+        drawSquareTile(tile, item, {
+          scanMode: item.scanMode !== undefined ? item.scanMode : opts.scanMode,
+          edgeTrim: item.edgeTrim !== undefined ? item.edgeTrim : opts.edgeTrim
+        });
+        const blob = await new Promise((resolve) => tile.toBlob(resolve, "image/png"));
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+
+        const base = (item.name || `작품_${i + 1}`).replace(/[\\/:*?"<>|]/g, "_").trim();
+        const cnt = (usedNames.get(base) || 0) + 1;
+        usedNames.set(base, cnt);
+        const filename = cnt === 1 ? `${base}_타일.png` : `${base}_${cnt}_타일.png`;
+        zipEntries.push({ name: filename, bytes });
+      }
+
+      const zipBlob = createZipBlob(zipEntries);
+      const url = URL.createObjectURL(zipBlob);
+      const roomCode = (document.getElementById("teacherRoomCode").value || "").trim().toUpperCase();
+      const zipName = roomCode ? `${roomCode}_반복무늬_작품모음.zip` : "반복무늬_작품모음.zip";
+      triggerDownload(url, zipName);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast(`‘${zipName}’ (${targets.length}장) 저장을 완료했어요!`);
+    }
+
+    /* ==========================================================
+       Supabase 반코드 수합 클라이언트 (REST + RPC + Storage)
+       ========================================================== */
+    // 배포 시 여기에 Supabase 프로젝트 URL과 Anon Key를 넣으면 모든 사용자가 별도 설정 없이 바로 사용 가능
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_ANON_KEY = "";
+    const STORAGE_BUCKET = "pattern-tiles";
+
+    let submitSourceMode = "draw";
+    let lastCreatedRoomCode = "";
+
+    function getCloudConfig() {
+      const url = (DEFAULT_SUPABASE_URL || localStorage.getItem("rpp_sb_url") || "").trim().replace(/\/+$/, "");
+      const key = (DEFAULT_SUPABASE_ANON_KEY || localStorage.getItem("rpp_sb_key") || "").trim();
+      return { url, key, ready: Boolean(url && key) };
+    }
+
+    function refreshCloudStatusUI() {
+      const cfg = getCloudConfig();
+      const pill = document.getElementById("cloudStatusPill");
+      if (!pill) return;
+      if (cfg.ready) {
+        pill.textContent = "연결됨";
+        pill.classList.add("connected");
+      } else {
+        pill.textContent = "연결 설정 필요";
+        pill.classList.remove("connected");
+      }
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function callSupabaseRpc(fnName, params) {
+      const cfg = getCloudConfig();
+      if (!cfg.ready) throw new Error("먼저 [⚙️ 서버 연결 설정]에서 Supabase URL과 Key를 입력해 주세요.");
+      const res = await fetch(`${cfg.url}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": cfg.key,
+          "Authorization": `Bearer ${cfg.key}`
+        },
+        body: JSON.stringify(params)
+      });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {}
+      if (!res.ok) {
+        throw new Error((data && (data.message || data.error_description || data.hint)) || `요청 실패 (${res.status})`);
+      }
+      return data;
+    }
+
+    function openCloudConfigModal() {
+      const cfg = getCloudConfig();
+      document.getElementById("cfgSupabaseUrl").value = cfg.url;
+      document.getElementById("cfgSupabaseKey").value = cfg.key;
+      document.getElementById("cloudConfigModal").classList.add("show");
+    }
+
+    function closeCloudConfigModal() {
+      document.getElementById("cloudConfigModal").classList.remove("show");
+    }
+
+    function saveCloudConfig() {
+      const url = document.getElementById("cfgSupabaseUrl").value.trim().replace(/\/+$/, "");
+      const key = document.getElementById("cfgSupabaseKey").value.trim();
+      if (!url || !key) {
+        showToast("URL과 Key를 모두 입력해 주세요.");
+        return;
+      }
+      localStorage.setItem("rpp_sb_url", url);
+      localStorage.setItem("rpp_sb_key", key);
+      refreshCloudStatusUI();
+      closeCloudConfigModal();
+      showToast("Supabase 연결 설정을 저장했어요.");
+    }
+
+    function openSubmitModal(sourceMode) {
+      const cfg = getCloudConfig();
+      if (!cfg.ready) {
+        showToast("먼저 선생님이 반코드 서버 연결을 설정해야 제출할 수 있어요.");
+        openCloudConfigModal();
+        return;
+      }
+      submitSourceMode = sourceMode;
+      const defaultName = sourceMode === "draw"
+        ? document.getElementById("drawStudentName").value.trim()
+        : document.getElementById("singleLabelInput").value.trim();
+      document.getElementById("submitStudentName").value = defaultName;
+
+      const savedRoom = new URLSearchParams(location.search).get("room") || localStorage.getItem("rpp_last_room") || "";
+      if (savedRoom && !document.getElementById("submitRoomCode").value) {
+        document.getElementById("submitRoomCode").value = savedRoom.toUpperCase();
+      }
+      document.getElementById("submitModal").classList.add("show");
+    }
+
+    function closeSubmitModal() {
+      document.getElementById("submitModal").classList.remove("show");
+    }
+
+    async function executeStudentSubmit() {
+      const roomCode = document.getElementById("submitRoomCode").value.trim().toUpperCase();
+      const studentName = document.getElementById("submitStudentName").value.trim();
+      if (!roomCode) { showToast("반코드를 입력해 주세요."); return; }
+      if (!studentName) { showToast("번호·이름을 입력해 주세요."); return; }
+
+      const btn = document.getElementById("btnConfirmSubmit");
+      btn.disabled = true;
+      btn.textContent = "제출하는 중...";
+
+      try {
+        // 1) 반코드 유효성 먼저 확인
+        const exists = await callSupabaseRpc("check_class_room", { p_room_code: roomCode });
+        if (!exists) {
+          throw new Error("존재하지 않는 반코드입니다. 선생님께 반코드를 확인해 주세요.");
+        }
+
+        // 2) 정사각형 타일 PNG 생성 (1000×1000)
+        const tile = document.createElement("canvas");
+        tile.width = 1000;
+        tile.height = 1000;
+        if (submitSourceMode === "draw") {
+          const comp = buildCompositeDrawnTile(1000);
+          tile.getContext("2d").drawImage(comp, 0, 0);
+        } else {
+          if (!singleState.img) throw new Error("제출할 작품 사진이 없습니다.");
+          drawSquareTile(tile, singleState);
+        }
+        const blob = await new Promise((resolve) => tile.toBlob(resolve, "image/png"));
+
+        // 3) Supabase Storage 업로드
+        const cfg = getCloudConfig();
+        const randId = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+        const imagePath = `rooms/${encodeURIComponent(roomCode)}/${randId}.png`;
+        const upRes = await fetch(`${cfg.url}/storage/v1/object/${STORAGE_BUCKET}/${imagePath}`, {
+          method: "POST",
+          headers: {
+            "apikey": cfg.key,
+            "Authorization": `Bearer ${cfg.key}`,
+            "Content-Type": "image/png",
+            "x-upsert": "false"
+          },
+          body: blob
+        });
+        if (!upRes.ok) {
+          const errTxt = await upRes.text();
+          throw new Error(`이미지 업로드 실패: ${errTxt}`);
+        }
+
+        // 4) DB 제출 레코드 등록
+        await callSupabaseRpc("submit_pattern", {
+          p_room_code: roomCode,
+          p_student_name: studentName,
+          p_image_path: imagePath
+        });
+
+        localStorage.setItem("rpp_last_room", roomCode);
+        closeSubmitModal();
+        showToast(`‘${studentName}’ 작품이 [${roomCode}] 반에 제출되었어요!`);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "제출 중 오류가 발생했어요.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "📤 지금 제출하기";
+      }
+    }
+
+    async function createTeacherRoom() {
+      const code = document.getElementById("teacherRoomCode").value.trim().toUpperCase();
+      const pin = document.getElementById("teacherRoomPin").value.trim();
+      if (code.length < 3) { showToast("반코드를 3자 이상 입력해 주세요. (예: 401-ART)"); return; }
+      if (pin.length < 4) { showToast("교사 비밀번호를 4자리 이상 입력해 주세요."); return; }
+
+      try {
+        const pinHash = await sha256Hex(`${code}:${pin}`);
+        await callSupabaseRpc("create_class_room", { p_room_code: code, p_pin_hash: pinHash });
+        lastCreatedRoomCode = code;
+        const shareUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+        document.getElementById("cloudShareText").textContent = `반코드 [${code}] 생성 완료! 학생 공유 링크: ${shareUrl}`;
+        document.getElementById("cloudShareBar").classList.add("show");
+        showToast(`반코드 [${code}] 방을 만들었어요!`);
+      } catch (err) {
+        showToast(err.message || "반코드 생성에 실패했습니다.");
+      }
+    }
+
+    function copyStudentShareLink() {
+      const code = lastCreatedRoomCode || document.getElementById("teacherRoomCode").value.trim().toUpperCase();
+      if (!code) return;
+      const shareUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast("학생 제출 링크를 클립보드에 복사했어요!");
+      }).catch(() => {
+        prompt("아래 링크를 복사해 학생들에게 공유하세요:", shareUrl);
+      });
+    }
+
+    function loadImageFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    async function loadRoomSubmissions() {
+      const code = document.getElementById("teacherRoomCode").value.trim().toUpperCase();
+      const pin = document.getElementById("teacherRoomPin").value.trim();
+      if (!code || !pin) { showToast("반코드와 교사 비밀번호를 모두 입력해 주세요."); return; }
+
+      try {
+        showToast(`[${code}] 반 제출 작품을 불러오는 중...`);
+        const pinHash = await sha256Hex(`${code}:${pin}`);
+        const rows = await callSupabaseRpc("get_room_submissions", { p_room_code: code, p_pin_hash: pinHash });
+
+        if (!rows || rows.length === 0) {
+          showToast(`[${code}] 반에 아직 제출된 작품이 없습니다.`);
+          return;
+        }
+
+        // 자연수 정렬 (번호순)
+        rows.sort((a, b) => a.student_name.localeCompare(b.student_name, "ko", { numeric: true, sensitivity: "base" }));
+
+        const cfg = getCloudConfig();
+        const loaded = [];
+        for (const row of rows) {
+          const publicUrl = `${cfg.url}/storage/v1/object/public/${STORAGE_BUCKET}/${row.image_path}`;
+          try {
+            const img = await loadImageFromUrl(publicUrl);
+            loaded.push({
+              id: nextBatchId++,
+              name: row.student_name,
+              selected: true,
+              img,
+              offsetX: 0,
+              offsetY: 0,
+              zoom: 1,
+              fineRotate: 0,
+              rot90: 0,
+              brightness: 100,
+              contrast: 100,
+              scanMode: "none",
+              edgeTrim: 0
+            });
+          } catch (e) {
+            console.warn("이미지 로드 실패:", row.student_name, e);
+          }
+        }
+
+        batchItems = loaded;
+        renderBatchGrid();
+        lastCreatedRoomCode = code;
+        const shareUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(code)}`;
+        document.getElementById("cloudShareText").textContent = `[${code}] 학생 제출 링크: ${shareUrl}`;
+        document.getElementById("cloudShareBar").classList.add("show");
+        showToast(`[${code}] 반 작품 ${loaded.length}장을 불러왔어요! ZIP 저장·일괄 인쇄가 가능합니다.`);
+      } catch (err) {
+        showToast(err.message || "작품 불러오기에 실패했습니다.");
+      }
+    }
+
+    async function clearRoomSubmissionsOnServer() {
+      const code = document.getElementById("teacherRoomCode").value.trim().toUpperCase();
+      const pin = document.getElementById("teacherRoomPin").value.trim();
+      if (!code || !pin) { showToast("반코드와 교사 비밀번호를 모두 입력해 주세요."); return; }
+      if (!confirm(`[${code}] 반의 서버 제출 자료를 모두 삭제할까요?
+(먼저 '전체 ZIP 영구 저장'으로 PC에 백업하셨는지 확인해 주세요.)`)) return;
+
+      try {
+        const pinHash = await sha256Hex(`${code}:${pin}`);
+        const deletedRows = await callSupabaseRpc("clear_room_submissions", { p_room_code: code, p_pin_hash: pinHash });
+        const paths = (deletedRows || []).map((r) => r.deleted_image_path).filter(Boolean);
+
+        if (paths.length > 0) {
+          const cfg = getCloudConfig();
+          await fetch(`${cfg.url}/storage/v1/object/${STORAGE_BUCKET}`, {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": cfg.key,
+              "Authorization": `Bearer ${cfg.key}`
+            },
+            body: JSON.stringify({ prefixes: paths })
+          });
+        }
+        showToast(`[${code}] 반 서버 자료 ${paths.length}건을 깨끗이 비웠어요.`);
+      } catch (err) {
+        showToast(err.message || "서버 자료 삭제에 실패했습니다.");
+      }
+    }
+
+    // URL에 ?room=코드가 있으면 학생 제출 모달에 자동 채움
+    (() => {
+      const roomParam = new URLSearchParams(location.search).get("room");
+      if (roomParam) {
+        document.getElementById("submitRoomCode").value = roomParam.trim().toUpperCase();
+      }
+      refreshCloudStatusUI();
+    })();
 
     // 직접 그리기 초기화
     initDrawPalettes();
